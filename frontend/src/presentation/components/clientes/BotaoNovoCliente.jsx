@@ -19,7 +19,12 @@ export function BotaoNovoCliente() {
 
   return (
     <>
-      <button type="button" className="clientes-botao-2 clientes-botao-novo" onClick={abrir}>
+      <button
+        type="button"
+        className="clientes-botao-2 clientes-botao-novo"
+        onClick={abrir}
+        data-tour="novo-cliente"
+      >
         <img src={maisIcon} alt="" width={16} height={16} />
         Novo cliente
       </button>

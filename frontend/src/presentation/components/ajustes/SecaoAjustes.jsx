@@ -10,10 +10,11 @@ const linha = "secao-ajustes-linha";
  * Grupo de ajustes com título pequeno em cima.
  * itens: { id, label, valor?, to?, href?, onClick?, perigo? }.
  * to: vira link; href: link para fora (abre em outra aba, com o ícone de sair); sem os dois, vira botão. perigo: texto vermelho e sem seta (ex.: Sair).
+ * alvo: nome do passo do tour que ilumina este grupo (data-tour).
  */
-export function SecaoAjustes({ titulo, itens }) {
+export function SecaoAjustes({ titulo, itens, alvo }) {
   return (
-    <section className="secao-ajustes">
+    <section className="secao-ajustes" data-tour={alvo}>
       <h2 className="secao-ajustes-subtitulo">{titulo}</h2>
       <ListGroup inset>
         {itens.map((item) => {

@@ -5,15 +5,28 @@ import { trocarComTransicao } from "@/presentation/utils/transicoes";
 /**
  * Controle segmentado: opções lado a lado num trilho cinza; a escolhida fica em branco.
  * options: [{ value, label, count? }]. count aparece menor, ao lado do rótulo.
+ * data-tour: marca o controle como alvo de um tour (components/tour).
  * O fundo branco é uma peça só que desliza até a opção escolhida; o conteúdo que depende da escolha
  * troca com crossfade (trocarComTransicao).
  */
-export function SegmentedControl({ label, options, value, onChange, className }) {
+export function SegmentedControl({
+  label,
+  options,
+  value,
+  onChange,
+  className,
+  "data-tour": alvoDoTour,
+}) {
   const escolhida = options.findIndex((o) => o.value === value);
   // Nome único para o fundo deslizar durante a transição da tela.
   const nome = `segmentado-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   return (
-    <div role="radiogroup" aria-label={label} className={cn("segmentado", className)}>
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className={cn("segmentado", className)}
+      data-tour={alvoDoTour}
+    >
       {escolhida >= 0 && (
         <span
           className="segmentado-indicador"

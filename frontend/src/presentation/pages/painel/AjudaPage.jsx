@@ -1,6 +1,8 @@
 // 13f — Ajustes › Dúvidas frequentes (só a tela; perguntas e respostas de exemplo do Figma).
 // A busca filtra as perguntas; tocar numa abre ou fecha a resposta (uma aberta por vez).
+import { podeVerAba } from "@/domain/papeis";
 import { linkDoSuporte } from "@/domain/whatsapp";
+import { papelAtual } from "@/infrastructure/api/marqueiflow";
 import { useId, useState } from "react";
 import { Link } from "react-router";
 import { TelaAjustes } from "@/presentation/components/ajustes/TelaAjustes";
@@ -47,6 +49,16 @@ const DUVIDAS = [
     pergunta: "Como cancelo ou troco meu plano?",
     resposta: "Em Ajustes › Plano. Se precisar de ajuda, fale com o suporte pelo WhatsApp.",
   },
+];
+
+// Tours para rever. aba: quem não vê a aba (domain/papeis.js) não vê o botão.
+const TOURS = [
+  { aba: "agenda", texto: "Rever o tour do painel", to: "/painel?estado=vazia&tour=1" },
+  { aba: "agenda", texto: "Rever o tour da agenda", to: "/painel?tour=agenda" },
+  { aba: "clientes", texto: "Rever o tour de clientes", to: "/painel/clientes?tour=clientes" },
+  { aba: "resumo", texto: "Rever o tour do resumo", to: "/painel/resumo?tour=resumo" },
+  { aba: "whatsapp", texto: "Rever o tour do WhatsApp", to: "/painel/whatsapp?tour=whatsapp" },
+  { aba: "ajustes", texto: "Rever o tour de ajustes", to: "/painel/ajustes?tour=ajustes" },
 ];
 
 const semAcento = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -112,28 +124,23 @@ export default function AjudaPage() {
         <p className="ajuda-vazio mov-aparece">Nenhuma dúvida com “{busca.trim()}”.</p>
       )}
 
-      {/* Abre a agenda do primeiro dia com o tour de novo (Figma · 18). */}
+      {/* Abre cada tela com o tour dela de novo (Figma · 18 a 23). */}
       <section className="ajuda-suporte">
         <h2 className="ajuda-suporte-titulo">Primeira vez por aqui?</h2>
         <p className="ajuda-suporte-texto">
-          Veja de novo onde fica cada coisa no painel e como mexer na agenda.
+          Veja de novo onde fica cada coisa no painel e como mexer em cada aba.
         </p>
-        <Button
-          as={Link}
-          to="/painel?estado=vazia&tour=1"
-          variant="secundario"
-          className="ajuda-suporte-botao"
-        >
-          Rever o tour do painel
-        </Button>
-        <Button
-          as={Link}
-          to="/painel?tour=agenda"
-          variant="secundario"
-          className="ajuda-suporte-botao"
-        >
-          Rever o tour da agenda
-        </Button>
+        {TOURS.filter((t) => podeVerAba(papelAtual(), t.aba)).map((t) => (
+          <Button
+            key={t.to}
+            as={Link}
+            to={t.to}
+            variant="secundario"
+            className="ajuda-suporte-botao"
+          >
+            {t.texto}
+          </Button>
+        ))}
       </section>
 
       <section className="ajuda-suporte">

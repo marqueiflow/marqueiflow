@@ -11,6 +11,10 @@ import { PainelLayout } from "@/presentation/components/painel/PainelLayout";
 import { SairDaContaSheet } from "@/presentation/components/ajustes/SairDaContaSheet";
 import { SecaoAjustes } from "@/presentation/components/ajustes/SecaoAjustes";
 import { IconButton } from "@/presentation/components/ui/IconButton";
+import { Tour } from "@/presentation/components/tour/Tour";
+import { passosDeAjustes } from "@/presentation/components/tour/passosDoTour";
+import { useTour } from "@/presentation/components/tour/useTour";
+import { useComputador } from "@/presentation/utils/useComputador";
 import { cn } from "@/presentation/utils/cn";
 import copiarIcon from "@/presentation/assets/icons/copiar-15.svg";
 import copiadoIcon from "@/presentation/assets/icons/check.svg";
@@ -71,6 +75,8 @@ export default function AjustesPage() {
   const navigate = useNavigate();
   const [saindo, setSaindo] = useState(false);
   const [copiado, setCopiado] = useState(false);
+  const computador = useComputador();
+  const tour = useTour("ajustes");
 
   const copiar = async () => {
     await copiarLink();
@@ -87,7 +93,7 @@ export default function AjustesPage() {
     <PainelLayout aba="ajustes" className="ajustes-painel-layout mov-lista">
       <h1 className="ajustes-titulo">Ajustes</h1>
 
-      <section className="ajustes-secao">
+      <section className="ajustes-secao" data-tour="seu-link">
         <span className="ajustes-rotulo">RB</span>
         <div className="ajustes-bloco">
           <p className="ajustes-texto">Rafa Barber</p>
@@ -121,13 +127,17 @@ export default function AjustesPage() {
       {dono ? (
         <>
           <SecaoAjustes titulo="Negócio" itens={NEGOCIO} />
-          <SecaoAjustes titulo="Atendimento" itens={ATENDIMENTO} />
-          <SecaoAjustes titulo="Pagamento" itens={PAGAMENTO} />
+          <SecaoAjustes titulo="Atendimento" itens={ATENDIMENTO} alvo="atendimento" />
+          <SecaoAjustes titulo="Pagamento" itens={PAGAMENTO} alvo="pagamento" />
         </>
       ) : (
-        <SecaoAjustes titulo="Atendimento" itens={ATENDIMENTO.filter((i) => i.id === "folgas")} />
+        <SecaoAjustes
+          titulo="Atendimento"
+          itens={ATENDIMENTO.filter((i) => i.id === "folgas")}
+          alvo="atendimento"
+        />
       )}
-      <SecaoAjustes titulo="Ajuda" itens={AJUDA} />
+      <SecaoAjustes titulo="Ajuda" itens={AJUDA} alvo="ajuda" />
       <SecaoAjustes titulo="Conta" itens={conta} />
 
       {/* Apaga o login deste navegador; o painel volta a pedir para entrar. */}
@@ -138,6 +148,11 @@ export default function AjustesPage() {
           sair();
           navigate("/entrar", { replace: true });
         }}
+      />
+      <Tour
+        aberto={tour.aberto}
+        passos={passosDeAjustes({ computador, dono })}
+        onFechar={tour.fechar}
       />
     </PainelLayout>
   );

@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 const FOLGA = 6; // espaço entre o alvo e o contorno iluminado
 const MARGEM = 16; // distância mínima do cartão até a borda da tela
 const DISTANCIA = 16; // espaço entre o contorno e o cartão
-const BORDA = 24; // alvo mais perto que isso da borda da tela é rolado para o meio
+const BORDA = 24; // alvo mais perto que isso da borda da tela é rolado
 
 /** Os elementos visíveis com data-tour={alvo} (a linha do agora tem um por coluna). */
 function acharAlvos(alvo) {
@@ -31,6 +31,33 @@ function furoDe(alvos) {
     width: right - left + FOLGA * 2,
     height: bottom - top + FOLGA * 2,
   };
+}
+
+/**
+ * Rola a tela quando o alvo está encostado na borda (ou fora dela), atrás da barra de abas, ou sem
+ * espaço para o cartão. O alvo e o cartão, um embaixo do outro, ficam no meio da tela.
+ */
+function rolarAteOAlvo(alvos, cartao) {
+  const furo = furoDe(alvos);
+  if (!furo) return;
+  const altura = window.innerHeight;
+  const h = cartao?.offsetHeight ?? 180;
+  const fim = furo.top + furo.height;
+  // A barra de abas do celular cobre o fim da tela (menos quando o alvo está nela).
+  const barra = document.querySelector(".barra-de-abas");
+  const cobre = barra && !alvos.some((el) => barra.contains(el)) ? barra.offsetHeight : 0;
+  const foraDaTela = furo.top < BORDA - FOLGA || fim > altura - Math.max(BORDA - FOLGA, cobre);
+  const cabeEmbaixo = fim + DISTANCIA + h <= altura - MARGEM;
+  const cabeEmCima = furo.top - DISTANCIA - h >= MARGEM;
+  const aoLado = furo.height > h && window.innerWidth >= 1024;
+  if (!foraDaTela && (cabeEmbaixo || cabeEmCima || aoLado)) return;
+
+  const topo = Math.max(MARGEM, (altura - furo.height - DISTANCIA - h) / 2);
+  const primeiro = alvos[0];
+  const margem = primeiro.style.scrollMarginTop;
+  primeiro.style.scrollMarginTop = `${topo + primeiro.getBoundingClientRect().top - furo.top}px`;
+  primeiro.scrollIntoView({ block: "start" });
+  primeiro.style.scrollMarginTop = margem;
 }
 
 /** Onde fica o cartão: embaixo do alvo, em cima, ou ao lado de um alvo alto na lateral. */
@@ -58,11 +85,16 @@ function posicaoDoCartao(furo, cartao) {
 
   const embaixo = furo.top + furo.height + DISTANCIA;
   if (embaixo + h <= altura - MARGEM) return { left: limitarX(furo.left), top: embaixo };
+  // Não cabe com folga em nenhum dos dois (tela baixa): fica onde sobra mais espaço.
+  const emCima = furo.top - DISTANCIA - h;
+  if (emCima < MARGEM && altura - (furo.top + furo.height) > furo.top) {
+    return { left: limitarX(furo.left), top: limitarY(embaixo) };
+  }
   // Sem espaço embaixo: em cima. Alvo à direita (ex.: botão +) alinha o cartão pela direita.
   const left = limitarX(
     furo.left + furo.width > largura / 2 ? furo.left + furo.width - w : furo.left,
   );
-  return { left, top: Math.max(MARGEM, furo.top - DISTANCIA - h) };
+  return { left, top: Math.max(MARGEM, emCima) };
 }
 
 /** aberto: mostra o tour. passos: ver passosDoTour.js. onFechar: ao pular ou terminar. */
@@ -106,12 +138,7 @@ export function Tour({ aberto, passos, onFechar }) {
   useEffect(() => {
     if (!aberto || !passoId) return undefined;
     let ativo = true;
-    // Alvo encostado na borda (ou fora da tela): rola até ele ficar no meio.
-    const primeiro = acharAlvos(alvo)[0];
-    const r = primeiro?.getBoundingClientRect();
-    if (r && (r.top < BORDA || r.bottom > window.innerHeight - BORDA)) {
-      primeiro.scrollIntoView({ block: "center" });
-    }
+    rolarAteOAlvo(acharAlvos(alvo), cartaoRef.current);
     const medir = () =>
       queueMicrotask(() => {
         if (!ativo) return;
@@ -121,10 +148,13 @@ export function Tour({ aberto, passos, onFechar }) {
     medir();
     window.addEventListener("resize", medir);
     window.addEventListener("scroll", medir, true);
+    // As listas entram deslizando: mede de novo quando elas param.
+    document.addEventListener("animationend", medir);
     return () => {
       ativo = false;
       window.removeEventListener("resize", medir);
       window.removeEventListener("scroll", medir, true);
+      document.removeEventListener("animationend", medir);
     };
   }, [aberto, passoId, alvo]);
 

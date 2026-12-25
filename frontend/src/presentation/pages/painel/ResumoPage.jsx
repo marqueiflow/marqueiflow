@@ -13,6 +13,9 @@ import { IconButton } from "@/presentation/components/ui/IconButton";
 import { ListGroup } from "@/presentation/components/ui/ListGroup";
 import { ListRow } from "@/presentation/components/ui/ListRow";
 import { NumeroAnimado } from "@/presentation/components/ui/NumeroAnimado";
+import { Tour } from "@/presentation/components/tour/Tour";
+import { passosDoResumo } from "@/presentation/components/tour/passosDoTour";
+import { useTour } from "@/presentation/components/tour/useTour";
 import setaEsquerda from "@/presentation/assets/icons/seta-esquerda-16.svg";
 import setaDireita from "@/presentation/assets/icons/seta-direita-16.svg";
 
@@ -65,6 +68,7 @@ const DIAS_SEMANA = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 export default function ResumoPage() {
   const [indice, setIndice] = useState(MESES.length - 1);
   const [registrando, setRegistrando] = useState(false);
+  const tour = useTour("resumo");
   const mes = MESES[indice];
   const dias = mes.dias.map((altura, i) => ({
     id: DIAS_SEMANA[i],
@@ -102,7 +106,7 @@ export default function ResumoPage() {
       </header>
 
       <section className="resumo-entradas" aria-labelledby="resumo-entradas-titulo">
-        <h2 id="resumo-entradas-titulo" className="resumo-subtitulo-2">
+        <h2 id="resumo-entradas-titulo" data-tour="entradas-saidas" className="resumo-subtitulo-2">
           Entradas e saídas
         </h2>
         {/* key: o filtro volta para "Todos" ao trocar de mês. */}
@@ -114,7 +118,7 @@ export default function ResumoPage() {
 
       {/* Computador: faturamento e números à esquerda; dias e mais vendidos à direita. */}
       <div className="resumo-coluna-principal">
-        <section className="resumo-secao">
+        <section className="resumo-secao" data-tour="faturado">
           <p className="resumo-texto">{mes.rotulo}</p>
           <p className="resumo-texto-2">
             <NumeroAnimado texto={mes.valor} />
@@ -132,7 +136,7 @@ export default function ResumoPage() {
           </p>
         </section>
 
-        <section className="resumo-secao-2">
+        <section className="resumo-secao-2" data-tour="numeros-mes">
           {mes.numeros.map((valor, i) => (
             <Fragment key={ROTULOS_NUMEROS[i]}>
               {i > 0 && <div className="resumo-bloco-2" aria-hidden="true" />}
@@ -148,7 +152,7 @@ export default function ResumoPage() {
       </div>
 
       <div className="resumo-coluna-lateral">
-        <section className="resumo-secao-3">
+        <section className="resumo-secao-3" data-tour="dias-cheios">
           <div className="resumo-bloco-4">
             <h2 className="resumo-subtitulo">Dias mais cheios</h2>
             <p className="resumo-texto">{mes.destaque.lider}</p>
@@ -174,6 +178,7 @@ export default function ResumoPage() {
       </div>
 
       <RegistrarFinanceiroSheet open={registrando} onClose={() => setRegistrando(false)} />
+      <Tour aberto={tour.aberto} passos={passosDoResumo()} onFechar={tour.fechar} />
     </PainelLayout>
   );
 }

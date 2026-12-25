@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { passosDaAgenda, passosDoPrimeiroAcesso } from "./passosDoTour";
+import {
+  passosDaAgenda,
+  passosDeAjustes,
+  passosDeClientes,
+  passosDoPrimeiroAcesso,
+  passosDoResumo,
+  passosDoWhatsApp,
+} from "./passosDoTour";
 
 const alvos = (passos) => passos.filter((p) => p.alvo).map((p) => p.alvo);
 
@@ -48,5 +55,30 @@ describe("passosDaAgenda", () => {
     expect(passos.find((p) => p.id === "agora").texto).toContain(
       "Toque no cliente e marque se ele foi atendido ou faltou",
     );
+  });
+});
+
+describe("tours das outras abas", () => {
+  it("todo passo ilumina uma parte da tela (não há abertura)", () => {
+    const casos = [
+      [passosDeClientes({}), ["novo-cliente", "buscar-cliente", "chamar-sumidos", "ficha-cliente"]],
+      [passosDoResumo(), ["entradas-saidas", "faturado", "numeros-mes", "dias-cheios"]],
+      [passosDoWhatsApp({}), ["para-enviar", "enviar", "modelos"]],
+      [passosDeAjustes({}), ["seu-link", "atendimento", "pagamento", "ajuda"]],
+    ];
+    for (const [passos, esperado] of casos) expect(passos.map((p) => p.alvo)).toEqual(esperado);
+  });
+
+  it("no celular fala em tocar; no computador, em clicar", () => {
+    const enviar = (computador) => passosDoWhatsApp({ computador }).find((p) => p.id === "enviar");
+    expect(enviar(false).titulo).toBe("Toque em Enviar");
+    expect(enviar(true).titulo).toBe("Clique em Enviar");
+  });
+
+  it("em Ajustes, o profissional da equipe vê folgas em vez de serviços e horários", () => {
+    const atendimento = (dono) =>
+      passosDeAjustes({ computador: false, dono }).find((p) => p.id === "atendimento");
+    expect(atendimento(true).titulo).toBe("Serviços e horários");
+    expect(atendimento(false).titulo).toBe("Folgas e bloqueios");
   });
 });

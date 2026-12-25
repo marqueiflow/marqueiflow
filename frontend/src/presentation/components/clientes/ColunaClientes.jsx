@@ -10,7 +10,10 @@ import { useDados } from "@/application/useDados";
 import { EstadoDaTela } from "@/presentation/components/ui/EstadoDaTela";
 import { ChamarSumidosSheet } from "@/presentation/components/clientes/ChamarSumidosSheet";
 import { ListaClientes } from "@/presentation/components/clientes/ListaClientes";
+import { Tour } from "@/presentation/components/tour/Tour";
+import { passosDeClientes } from "@/presentation/components/tour/passosDoTour";
 import { SegmentedControl } from "@/presentation/components/ui/SegmentedControl";
+import { useComputador } from "@/presentation/utils/useComputador";
 import buscaIcon from "@/presentation/assets/icons/busca-18.svg";
 import limparIcon from "@/presentation/assets/icons/fechar-16-cinza.svg";
 
@@ -46,8 +49,12 @@ const VAZIO = {
   novos: "Nenhum cliente novo.",
 };
 
-/** Os blocos saem soltos (fragmento): quem usa decide se ficam numa coluna ou direto na tela. */
-export function ColunaClientes() {
+/**
+ * Os blocos saem soltos (fragmento): quem usa decide se ficam numa coluna ou direto na tela.
+ * tour: { aberto, fechar } do useTour, só na tela Clientes. Espera a lista chegar para mostrar.
+ */
+export function ColunaClientes({ tour }) {
+  const computador = useComputador();
   const navigate = useNavigate();
   const [filtro, setFiltro] = useState("todos");
   const [busca, setBusca] = useState("");
@@ -60,7 +67,7 @@ export function ColunaClientes() {
 
   return (
     <>
-      <label className="clientes-rotulo-campo">
+      <label className="clientes-rotulo-campo" data-tour="buscar-cliente">
         <img src={buscaIcon} alt="" width={18} height={18} />
         {/* O X azul do navegador fica escondido; o de limpar é o botão cinza logo depois. */}
         <input
@@ -92,10 +99,11 @@ export function ColunaClientes() {
         options={FILTROS}
         value={filtro}
         onChange={setFiltro}
+        data-tour="buscar-cliente"
       />
 
       {sumidos > 0 && (
-        <section className="clientes-secao">
+        <section className="clientes-secao" data-tour="chamar-sumidos">
           <div className="clientes-bloco">
             {/* TODO(CLT-01): o número de sumidos vem da API (aqui, o 4 do Figma, igual ao filtro). */}
             <p className="clientes-texto-2">4 clientes não voltam há mais de 30 dias</p>
@@ -127,6 +135,13 @@ export function ColunaClientes() {
         open={chamando}
         onClose={() => setChamando(false)}
       />
+      {tour && (
+        <Tour
+          aberto={tour.aberto && clientes !== null}
+          passos={passosDeClientes({ computador })}
+          onFechar={tour.fechar}
+        />
+      )}
     </>
   );
 }

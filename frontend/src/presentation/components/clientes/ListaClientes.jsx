@@ -13,12 +13,13 @@ export function ListaClientes({ clientes, onAbrir }) {
       dividerClassName="lista-clientes-lista-divisoria"
       className="lista-clientes-lista mov-lista"
     >
-      {clientes.map((c) => (
+      {clientes.map((c, i) => (
         <button
           key={c.id}
           type="button"
           onClick={() => onAbrir?.(c)}
           className="lista-clientes-botao"
+          data-tour={i === 0 ? "ficha-cliente" : undefined}
         >
           <span className="lista-clientes-rotulo">{c.iniciais}</span>
           <span className="lista-clientes-rotulo-2">

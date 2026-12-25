@@ -4,8 +4,11 @@
 import { PainelLayout } from "@/presentation/components/painel/PainelLayout";
 import { BotaoNovoCliente } from "@/presentation/components/clientes/BotaoNovoCliente";
 import { ColunaClientes } from "@/presentation/components/clientes/ColunaClientes";
+import { useTour } from "@/presentation/components/tour/useTour";
 
 export default function ClientesPage() {
+  const tour = useTour("clientes");
+
   return (
     <PainelLayout aba="clientes" className="clientes-painel-layout clientes-tela">
       {/* O total (128) já aparece no filtro "Todos"; no lugar dele, o "+ Novo cliente". */}
@@ -15,7 +18,7 @@ export default function ClientesPage() {
       </header>
 
       <div className="clientes-tela-lista">
-        <ColunaClientes />
+        <ColunaClientes tour={tour} />
       </div>
 
       <div className="clientes-tela-detalhe clientes-tela-detalhe-vazio">

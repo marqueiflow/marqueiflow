@@ -30,7 +30,7 @@ export function EntradasESaidas({ mes = "Novembro" }) {
 
   return (
     <>
-      <ul className="financeiro-totais">
+      <ul className="financeiro-totais" data-tour="entradas-saidas">
         {totais.map((t) => (
           <li key={t.id} className="financeiro-total">
             <span className={cn("financeiro-total-valor", t.tom && `financeiro-valor-${t.tom}`)}>

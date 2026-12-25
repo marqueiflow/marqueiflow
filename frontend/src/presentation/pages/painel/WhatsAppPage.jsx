@@ -17,6 +17,10 @@ import {
   PARA_ENVIAR,
   preencherMensagem,
 } from "@/presentation/components/whatsapp/whatsappExemplo";
+import { Tour } from "@/presentation/components/tour/Tour";
+import { passosDoWhatsApp } from "@/presentation/components/tour/passosDoTour";
+import { useTour } from "@/presentation/components/tour/useTour";
+import { useComputador } from "@/presentation/utils/useComputador";
 import infoIcon from "@/presentation/assets/icons/info-18-cinza.svg";
 import checkVerde from "@/presentation/assets/icons/check-14-verde.svg";
 import setaLaranja from "@/presentation/assets/icons/seta-direita-14-laranja-fina.svg";
@@ -34,6 +38,8 @@ export default function WhatsAppPage() {
   // TODO(WA-01): o que já foi enviado vem do back-end (fica marcado ao tocar em Enviar).
   const [enviadas, setEnviadas] = useState([]);
   const [abrindo, setAbrindo] = useState(null);
+  const computador = useComputador();
+  const tour = useTour("whatsapp");
   const faltam = PARA_ENVIAR.filter((p) => !enviadas.includes(p.id)).length;
 
   return (
@@ -48,14 +54,18 @@ export default function WhatsAppPage() {
         <p className="whatsapp-faixa-extra-texto">Sai do seu WhatsApp · sem conectar nada</p>
       </div>
 
-      <div className="whatsapp-titulo-linha">
+      <div className="whatsapp-titulo-linha" data-tour="para-enviar">
         <h2 className="whatsapp-secao">Para enviar hoje</h2>
         <span className="whatsapp-contagem" aria-live="polite">
           {faltam === 0 ? "Tudo enviado" : `${faltam} ${faltam === 1 ? "falta" : "faltam"}`}
         </span>
       </div>
-      <section className="whatsapp-automacoes mov-lista" aria-label="Mensagens para enviar hoje">
-        {PARA_ENVIAR.map((p) => {
+      <section
+        className="whatsapp-automacoes mov-lista"
+        aria-label="Mensagens para enviar hoje"
+        data-tour="para-enviar"
+      >
+        {PARA_ENVIAR.map((p, i) => {
           const modelo = modeloDe(p.tipo);
           const enviada = enviadas.includes(p.id);
           return (
@@ -78,6 +88,7 @@ export default function WhatsAppPage() {
                 <button
                   type="button"
                   className="whatsapp-enviar"
+                  data-tour={i === 0 ? "enviar" : undefined}
                   onClick={() => setAbrindo(p)}
                   aria-label={`Enviar ${TIPO_CURTO[p.tipo].toLowerCase()} para ${p.cliente}`}
                 >
@@ -89,8 +100,10 @@ export default function WhatsAppPage() {
         })}
       </section>
 
-      <h2 className="whatsapp-secao">Modelos de mensagem</h2>
-      <section className="whatsapp-automacoes" aria-label="Modelos de mensagem">
+      <h2 className="whatsapp-secao" data-tour="modelos">
+        Modelos de mensagem
+      </h2>
+      <section className="whatsapp-automacoes" aria-label="Modelos de mensagem" data-tour="modelos">
         {MENSAGENS.map((m) => (
           <div key={m.id} className="whatsapp-automacao">
             <span className="whatsapp-automacao-icone" aria-hidden="true">
@@ -129,6 +142,7 @@ export default function WhatsAppPage() {
           onEnviado={() => setEnviadas((e) => [...e, abrindo.id])}
         />
       )}
+      <Tour aberto={tour.aberto} passos={passosDoWhatsApp({ computador })} onFechar={tour.fechar} />
     </PainelLayout>
   );
 }
